@@ -21,11 +21,12 @@ jobs:
       # Ad-hoc signed (no Apple team), so hardened runtime is off: library validation needs a team id.
       - name: Build app
         run: |
+          # The branch pins kunal's team via [sdk=macosx*] keys, which the CLI cannot override.
+          sed -i '' '/\[sdk=macosx\*\]/d' Tinycast.xcodeproj/project.pbxproj
           xcodebuild -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- 'CODE_SIGN_IDENTITY[sdk=macosx*]=-' \
-            DEVELOPMENT_TEAM= 'DEVELOPMENT_TEAM[sdk=macosx*]=' \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
             ENABLE_HARDENED_RUNTIME=NO \
             build
 
