@@ -1,0 +1,40 @@
+name: Ad-hoc build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [kvn4l-dev]
+    paths: [.github/workflows/adhoc-build.yml]
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode 27
+        run: |
+          XCODE_PATH="$(find -E /Applications -maxdepth 1 -type d -regex '.*/Xcode_27(\.[0-9]+)*\.app' | sort -V | tail -n1)"
+          echo "Using $XCODE_PATH"
+          echo "DEVELOPER_DIR=$XCODE_PATH/Contents/Developer" >> "$GITHUB_ENV"
+
+      # Ad-hoc signed (no Apple team), so hardened runtime is off: library validation needs a team id.
+      - name: Build app
+        run: |
+          xcodebuild -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- 'CODE_SIGN_IDENTITY[sdk=macosx*]=-' \
+            DEVELOPMENT_TEAM= 'DEVELOPMENT_TEAM[sdk=macosx*]=' \
+            ENABLE_HARDENED_RUNTIME=NO \
+            build
+
+      - name: Zip app
+        run: |
+          cd "$RUNNER_TEMP/DerivedData/Build/Products/Release"
+          ditto -c -k --keepParent Tinycast.app "$RUNNER_TEMP/Tinycast.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Tinycast-kvn4l-dev
+          path: ${{ runner.temp }}/Tinycast.zip
