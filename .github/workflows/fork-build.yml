@@ -8,7 +8,12 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Two queues: Apple-silicon runners are often out of capacity, Intel ones cross-compile arm64.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
 
@@ -36,5 +41,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Tinycast
+          name: Tinycast-${{ matrix.os }}
           path: Tinycast.zip
