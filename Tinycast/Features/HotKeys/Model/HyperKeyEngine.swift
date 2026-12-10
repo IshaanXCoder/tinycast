@@ -27,6 +27,12 @@ struct HyperKeyEngine: Sendable {
     private var forwarded: ForwardedQuickPress?
     private(set) var quickPressGeneration: UInt64 = 0
 
+    /// Spelled out: before Swift 6.4, private stored properties make the memberwise init private.
+    init(route: HyperKeyRoute?, includesShift: Bool = true) {
+        self.route = route
+        self.includesShift = includesShift
+    }
+
     mutating func setForwarding(_ enabled: Bool) {
         guard enabled != (forwarded != nil) else { return }
         cancelQuickPress()
