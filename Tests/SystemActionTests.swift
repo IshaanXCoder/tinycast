@@ -17,7 +17,7 @@ struct SystemActionTests {
 
     static func main() {
         let actions = SystemActionCatalog.all
-        expect(actions.count == 32, "catalog contains all 32 agreed actions")
+        expect(actions.count == 35, "catalog contains all 35 agreed actions")
         expect(actions.map(\.id) == SystemAction.ID.allCases, "catalog covers every ID once")
         expect(Set(actions.map { $0.name.lowercased() }).count == actions.count, "names are unique")
         expect(actions.allSatisfy { !$0.name.isEmpty }, "names are non-empty")
@@ -72,6 +72,28 @@ struct SystemActionTests {
             microphone.entryID == "system-action:toggle-microphone-mute",
             "microphone mute has a stable identity separate from output mute")
         expect(microphone.confirmation == .none, "microphone mute runs directly from a global hotkey")
+
+        let laptop = CGSize(width: 1512, height: 982)
+        let monitor = CGSize(width: 2560, height: 1440)
+        let side = DisplayArrangement.side.origins(builtIn: laptop, external: monitor, builtInIsMain: true)
+        expect(
+            side.builtIn == .zero && side.external == CGPoint(x: 1512, y: -458),
+            "side keeps the main laptop at the origin with the monitor bottom-aligned to its right")
+        let sideMonitorMain = DisplayArrangement.side.origins(
+            builtIn: laptop, external: monitor, builtInIsMain: false)
+        expect(
+            sideMonitorMain.external == .zero && sideMonitorMain.builtIn == CGPoint(x: -1512, y: 458),
+            "side keeps a main monitor at the origin with the laptop to its left")
+        let reverse = DisplayArrangement.sideReverse.origins(
+            builtIn: laptop, external: monitor, builtInIsMain: false)
+        expect(
+            reverse.external == .zero && reverse.builtIn == CGPoint(x: 2560, y: 458),
+            "reverse puts the laptop right of the monitor")
+        let vertical = DisplayArrangement.vertical.origins(
+            builtIn: laptop, external: monitor, builtInIsMain: true)
+        expect(
+            vertical.builtIn == .zero && vertical.external == CGPoint(x: -524, y: -1440),
+            "vertical centres the monitor above the laptop")
 
         print("\(passes) passed, \(failures) failed")
         if failures > 0 { exit(1) }

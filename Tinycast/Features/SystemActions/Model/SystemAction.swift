@@ -34,6 +34,9 @@ struct SystemAction: Identifiable, Hashable, Sendable {
         case quitAllApps = "quit-all-apps"
         case dismissNotifications = "dismiss-notifications"
         case toggleBluetooth = "toggle-bluetooth"
+        case displaySide = "display-side"
+        case displaySideReverse = "display-side-reverse"
+        case displayVertical = "display-vertical"
     }
 
     /// Whether it confirms first, and the copy; every such action is destructive.
@@ -111,6 +114,9 @@ enum SystemActionCatalog {
         case .quitAllApps: return "Quit All Applications"
         case .dismissNotifications: return "Dismiss Notifications"
         case .toggleBluetooth: return "Toggle Bluetooth"
+        case .displaySide: return "Display Side"
+        case .displaySideReverse: return "Display Side Reverse"
+        case .displayVertical: return "Display Vertical"
         }
     }
 
@@ -147,6 +153,8 @@ enum SystemActionCatalog {
         case .dismissNotifications: return "bell.slash.fill"
         // Not an SF Symbol: the logo is a trademark, so this is a bundled asset.
         case .toggleBluetooth: return "bluetooth"
+        case .displaySide, .displaySideReverse: return "rectangle.split.2x1.fill"
+        case .displayVertical: return "rectangle.split.1x2.fill"
         }
     }
 
@@ -159,7 +167,7 @@ enum SystemActionCatalog {
         case .playPause, .nextTrack, .previousTrack: return .pink
         case .logOut, .openTrash, .ejectAllDisks: return .gray
         case .showDesktop, .toggleStageManager, .toggleHiddenFiles, .hideOtherApps, .unhideAllApps,
-            .toggleBluetooth:
+            .toggleBluetooth, .displaySide, .displaySideReverse, .displayVertical:
             return .blue
         case .shutDown, .toggleMute, .toggleMicrophoneMute, .volumeUp, .volumeDown, .setVolume, .volume0,
             .volume25, .volume50, .volume75, .volume100, .emptyTrash, .quitAllApps, .dismissNotifications:

@@ -1,0 +1,39 @@
+name: Fork build
+
+# Unsigned (ad-hoc) Release build for personal use; the upstream Release workflow needs its secrets.
+on:
+  push:
+    branches: [display-arrangement]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select newest Xcode
+        run: |
+          ls /Applications | grep -i xcode
+          XCODE_PATH="$(find -E /Applications -maxdepth 1 -type d -regex '.*/Xcode_[0-9.]+\.app' | sort -V | tail -n1)"
+          echo "Using $XCODE_PATH"
+          echo "DEVELOPER_DIR=$XCODE_PATH/Contents/Developer" >> "$GITHUB_ENV"
+
+      - name: Build app
+        run: |
+          xcodebuild -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            ENABLE_HARDENED_RUNTIME=NO \
+            build
+
+      - name: Package
+        run: |
+          cd "$RUNNER_TEMP/DerivedData/Build/Products/Release"
+          ditto -c -k --keepParent Tinycast.app "$GITHUB_WORKSPACE/Tinycast.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tinycast
+          path: Tinycast.zip

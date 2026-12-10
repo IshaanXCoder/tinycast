@@ -1,6 +1,6 @@
 ---
 title: System actions
-description: 32 built-in actions for your Mac, like lock, sleep, volume, microphone mute, Bluetooth and the Trash.
+description: 35 built-in actions for your Mac, like lock, sleep, volume, microphone mute, Bluetooth and the Trash.
 ---
 
 System actions control your Mac itself, like locking the screen or emptying the Trash. You can search
@@ -26,6 +26,8 @@ Dismiss Notifications
 **Files** · Open Trash · Empty Trash · Eject All Disks · Toggle Hidden Files
 
 **Hardware** · Toggle Bluetooth
+
+**Displays** · Display Side · Display Side Reverse · Display Vertical
 
 **Microphone** · Toggle Microphone Mute
 
@@ -73,6 +75,10 @@ When you run **Hide All Apps Except Frontmost** or **Quit All Applications** fro
 palette closed, they act on the app that's actually in front. Quit All Applications leaves Finder and
 Tinycast running and asks apps to quit normally, so apps with unsaved work still ask you to save.
 
+**Display Side**, **Display Side Reverse** and **Display Vertical** rearrange your Mac's built-in
+display and one external monitor: laptop left of the monitor, laptop right of it, or monitor above
+the laptop. Whichever display has the menu bar keeps it. They need exactly one external display.
+
 **Toggle System Appearance** changes the appearance of **macOS itself**, not only Tinycast. Tinycast
 follows the change only while its own [theme](/docs/palette#appearance) is set to System.
 
@@ -86,7 +92,7 @@ System Settings pane, so the action never fails silently.
 
 **Settings → System Actions** has **Enable System Actions** at the top and a row for each action,
 with a launcher checkbox, a shortcut recorder and an alias field. Use the filter field at the top to
-find an action among the 32 rows.
+find an action among the 35 rows.
 
 Turning off **Enable System Actions** removes every action from search and turns off their
 shortcuts. Clearing a single row's checkbox only hides that action from search, which is the same as

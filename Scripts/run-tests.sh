@@ -461,6 +461,7 @@ run ExtensionIconTests     Tinycast/Platform/Appearance.swift \
                            Tinycast/Features/Clipboard/Model/ColorSpaces.swift \
                            Tinycast/DesignSystem/IconTint.swift
 run SystemActionTests      Tinycast/Features/SystemActions/Model/SystemAction.swift \
+                           Tinycast/Features/SystemActions/Model/DisplayArrangement.swift \
                            Tinycast/Platform/LocalizedResource.swift \
                            Tinycast/DesignSystem/IconTint.swift
 run MicrophoneMuteTests    Tinycast/Features/SystemActions/Service/SystemActionFailure.swift \

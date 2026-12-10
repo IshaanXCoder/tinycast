@@ -165,6 +165,12 @@ enum SystemActionRunner {
             let on = try await toggleBluetooth()
             return SystemActionFeedback(
                 on ? String(localized: "Bluetooth On") : String(localized: "Bluetooth Off"))
+        case .displaySide:
+            try arrangeDisplays(.side)
+        case .displaySideReverse:
+            try arrangeDisplays(.sideReverse)
+        case .displayVertical:
+            try arrangeDisplays(.vertical)
         }
         return nil
     }
@@ -556,6 +562,39 @@ enum SystemActionRunner {
         throw SystemActionFailure(
             String(localized: "Bluetooth did not change state. Check Tinycast’s Bluetooth permission."),
             settings: .bluetooth)
+    }
+
+    /// Two displays only: with a second monitor there is no single right place for it.
+    private static func arrangeDisplays(_ arrangement: DisplayArrangement) throws {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 8)
+        var count: UInt32 = 0
+        guard CGGetActiveDisplayList(UInt32(ids.count), &ids, &count) == .success else {
+            throw SystemActionFailure(String(localized: "macOS could not list the connected displays."))
+        }
+        // A mirror shares its source's place, so only unmirrored displays can be moved.
+        let displays = ids.prefix(Int(count)).filter { CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay }
+        guard displays.count == 2,
+            let builtIn = displays.first(where: { CGDisplayIsBuiltin($0) != 0 }),
+            let external = displays.first(where: { CGDisplayIsBuiltin($0) == 0 })
+        else {
+            throw SystemActionFailure(
+                String(localized: "Arranging needs the built-in display and exactly one external display."))
+        }
+        let origins = arrangement.origins(
+            builtIn: CGDisplayBounds(builtIn).size, external: CGDisplayBounds(external).size,
+            builtInIsMain: CGDisplayIsMain(builtIn) != 0)
+        var config: CGDisplayConfigRef?
+        guard CGBeginDisplayConfiguration(&config) == .success, let config else {
+            throw SystemActionFailure(String(localized: "macOS could not rearrange the displays."))
+        }
+        CGConfigureDisplayOrigin(
+            config, builtIn, Int32(origins.builtIn.x), Int32(origins.builtIn.y))
+        CGConfigureDisplayOrigin(
+            config, external, Int32(origins.external.x), Int32(origins.external.y))
+        guard CGCompleteDisplayConfiguration(config, .permanently) == .success else {
+            CGCancelDisplayConfiguration(config)
+            throw SystemActionFailure(String(localized: "macOS could not rearrange the displays."))
+        }
     }
 
     /// `NSAppleEventDescriptor` isn't `Sendable`, so the two fields callers read cross instead.

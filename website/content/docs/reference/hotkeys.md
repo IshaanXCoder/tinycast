@@ -12,7 +12,7 @@ description: Recording global shortcuts, modifier keys on their own, and the Hyp
   [Commands](/docs/launcher/commands).
 - Every app and every System Settings pane
 - Every quicklink, snippet, custom command, custom Quick Action, Apple Shortcut and extension command
-- All 32 [system actions](/docs/launcher/system-actions)
+- All 35 [system actions](/docs/launcher/system-actions)
 - All 35 [window commands](/docs/features/window-management), every
   [custom size](/docs/features/window-management#custom-sizes), every
   [window layout](/docs/features/window-layouts) and every [room](/docs/features/rooms)
